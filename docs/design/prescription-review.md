@@ -131,7 +131,7 @@ rxNo | prescriptionId | version(迁移前) | pharmacistId | yyyyMMddHHmmssSSS
 
 ## 9 验证记录
 
-> 以下为 R4 当时的验证记录；最终全量结果（82 例）见 `docs/test/test-report.md`。
+> 以下为 R4 当时的验证记录；最终全量结果（87 例）见 `docs/test/test-report.md`。
 
 环境：Microsoft OpenJDK 17.0.13 + Maven 3.9.9，H2 内存库（MySQL 兼容模式），`spring.profiles.active=test`。
 

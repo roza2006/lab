@@ -39,7 +39,7 @@ mock 账号：`patient` / `doctor` / `pharmacist` / `admin`，密码均为 `1234
 | 角色 | 代码 | 默认落地页 | 页面数 |
 |---|---|---|---|
 | 患者 | `PATIENT` | `/patient/home` | 7 |
-| 医生 | `DOCTOR` | `/doctor/queue` | 4 |
+| 医生 | `DOCTOR` | `/doctor/queue` | 5 |
 | 药师 | `PHARMACIST` | `/pharmacist/reviews` | 3 |
 | 管理员 | `ADMIN` | `/admin/users` | 4 |
 
@@ -57,6 +57,7 @@ mock 账号：`patient` / `doctor` / `pharmacist` / `admin`，密码均为 `1234
 /doctor/consultations/:id            接诊与病历          UC-D02
 /doctor/consultations/:id/prescription  开方工作台       UC-D04
 /doctor/history                      历史问诊            UC-D07
+/doctor/schedule                     我的排班            UC-D08
 /pharmacist/reviews                  待审处方            UC-H01
 /pharmacist/reviews/:id              处方审核            UC-H02
 /pharmacist/dispense                 药房工作台          UC-H05

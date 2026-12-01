@@ -513,6 +513,18 @@ function pageOf(items, url) {
   }
 }
 
+const WEEKDAY_LABELS = ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日']
+
+const schedules = [
+  { id: 1, doctorId: 1001, weekday: 1, startTime: '08:30:00', endTime: '12:00:00', slotCount: 20, enabled: true },
+  { id: 2, doctorId: 1001, weekday: 3, startTime: '13:30:00', endTime: '17:00:00', slotCount: 15, enabled: true },
+]
+
+const withWeekdayLabel = (item) => ({
+  ...item,
+  weekdayLabel: WEEKDAY_LABELS[item.weekday] || '未知',
+})
+
 const server = createServer(async (req, res) => {
   const url = new URL(req.url || '/', `http://127.0.0.1:${PORT}`)
   const path = url.pathname
@@ -549,6 +561,70 @@ const server = createServer(async (req, res) => {
 
     if (req.method === 'GET' && path === '/api/v1/auth/me') {
       sendJson(res, 200, publicUser(user))
+      return
+    }
+
+    // 医生排班：与 backend DoctorScheduleController 的两个路径前缀保持一致
+    if (path === '/api/v1/doctor/schedules' || path === '/api/v1/doctors/me/schedules') {
+      if (user.role !== 'DOCTOR') {
+        sendJson(res, 403, { code: 'SCHEDULE_SCOPE_DENIED', message: '只有医生可以维护排班' })
+        return
+      }
+      if (req.method === 'GET') {
+        sendJson(res, 200, schedules.filter((item) => item.doctorId === user.id).map(withWeekdayLabel))
+        return
+      }
+      if (req.method === 'POST') {
+        const body = await readBody(req)
+        const weekday = Number(body.weekday)
+        const startTime = String(body.startTime || '')
+        const endTime = String(body.endTime || '')
+        const slotCount = Number(body.slotCount)
+        if (!Number.isInteger(weekday) || weekday < 1 || weekday > 7) {
+          sendJson(res, 422, { code: 'SCHEDULE_WEEKDAY_INVALID', message: '星期必须在 1 到 7 之间' })
+          return
+        }
+        if (!/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(startTime)
+          || !/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(endTime)
+          || startTime >= endTime) {
+          sendJson(res, 422, { code: 'SCHEDULE_TIME_INVALID', message: '结束时间必须晚于开始时间' })
+          return
+        }
+        if (!Number.isInteger(slotCount) || slotCount < 1 || slotCount > 100) {
+          sendJson(res, 422, { code: 'SCHEDULE_SLOT_INVALID', message: '号源数必须在 1 到 100 之间' })
+          return
+        }
+        const overlap = schedules.some((item) => item.doctorId === user.id
+          && item.weekday === weekday && startTime < item.endTime && item.startTime < endTime)
+        if (overlap) {
+          sendJson(res, 409, { code: 'SCHEDULE_OVERLAP', message: '该时段与已有排班重叠' })
+          return
+        }
+        const created = { id: nextId(), doctorId: user.id, weekday, startTime, endTime, slotCount, enabled: true }
+        schedules.push(created)
+        sendJson(res, 201, withWeekdayLabel(created))
+        return
+      }
+    }
+
+    const scheduleDelete = path.match(/^\/api\/v1\/(?:doctor|doctors\/me)\/schedules\/(\d+)$/)
+    if (req.method === 'DELETE' && scheduleDelete) {
+      if (user.role !== 'DOCTOR') {
+        sendJson(res, 403, { code: 'SCHEDULE_SCOPE_DENIED', message: '只有医生可以维护排班' })
+        return
+      }
+      const id = Number(scheduleDelete[1])
+      const index = schedules.findIndex((item) => item.id === id)
+      if (index < 0) {
+        sendJson(res, 404, { code: 'SCHEDULE_NOT_FOUND', message: '排班时段不存在' })
+        return
+      }
+      if (schedules[index].doctorId !== user.id) {
+        sendJson(res, 403, { code: 'SCHEDULE_SCOPE_DENIED', message: '只能维护本人的排班' })
+        return
+      }
+      schedules.splice(index, 1)
+      sendJson(res, 204, {})
       return
     }
 

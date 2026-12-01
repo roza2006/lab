@@ -25,6 +25,7 @@ export const MENUS: Record<Role, MenuItem[]> = {
   DOCTOR: [
     { path: '/doctor/queue', title: '待接诊队列' },
     { path: '/doctor/history', title: '历史问诊' },
+    { path: '/doctor/schedule', title: '我的排班' },
   ],
   PHARMACIST: [
     { path: '/pharmacist/reviews', title: '待审处方' },

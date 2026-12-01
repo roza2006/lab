@@ -83,7 +83,7 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '个人中心', roles: ['PATIENT'], useCase: 'UC-P07' },
       },
 
-      // ---------- 医生端（4 页） ----------
+      // ---------- 医生端（5 页） ----------
       {
         path: '/doctor/queue',
         name: 'doctor-queue',
@@ -107,6 +107,12 @@ const routes: RouteRecordRaw[] = [
         name: 'doctor-history',
         component: () => import('@/views/doctor/DoctorHistoryView.vue'),
         meta: { title: '历史问诊', roles: ['DOCTOR'], useCase: 'UC-D07' },
+      },
+      {
+        path: '/doctor/schedule',
+        name: 'doctor-schedule',
+        component: () => import('@/views/doctor/DoctorScheduleView.vue'),
+        meta: { title: '我的排班', roles: ['DOCTOR'], useCase: 'UC-D08' },
       },
 
       // ---------- 药师端（3 页） ----------

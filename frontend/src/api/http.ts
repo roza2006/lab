@@ -77,6 +77,10 @@ function messageOf(payload: unknown, fallback: string): string {
     if (typeof record.error === 'string' && record.error) {
       return record.error
     }
+    // 后端异常统一用 ProblemDetail：真实原因在 detail，code 只给前端分支判断
+    if (typeof record.detail === 'string' && record.detail) {
+      return record.detail
+    }
   }
   if (typeof payload === 'string' && payload) {
     return payload

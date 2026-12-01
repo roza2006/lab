@@ -14,6 +14,8 @@ servers:
 tags:
   - name: Auth
     description: 认证与访问
+  - name: Doctor
+    description: 医生排班与接诊容量
   - name: Consultation
     description: 图文问诊会话与消息
   - name: Prescription
@@ -702,6 +704,59 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound404'
 
+  /doctor/schedules:
+    get:
+      tags: [Doctor]
+      summary: 我的排班
+      description: 只返回当前登录医生的排班，按星期和开始时间排序。
+      responses:
+        '200':
+          description: 排班列表
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DoctorSchedule'
+        '403':
+          $ref: '#/components/responses/Forbidden403'
+    post:
+      tags: [Doctor]
+      summary: 新增排班时段
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DoctorScheduleCreateRequest'
+      responses:
+        '201':
+          description: 新增成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DoctorSchedule'
+        '403':
+          $ref: '#/components/responses/Forbidden403'
+        '409':
+          $ref: '#/components/responses/Conflict409'
+        '422':
+          $ref: '#/components/responses/ValidationError422'
+
+  /doctor/schedules/{id}:
+    delete:
+      tags: [Doctor]
+      summary: 删除本人排班时段
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '204':
+          description: 删除成功
+        '403':
+          $ref: '#/components/responses/Forbidden403'
+        '404':
+          $ref: '#/components/responses/NotFound404'
+
 components:
   securitySchemes:
     bearerAuth:
@@ -1359,6 +1414,59 @@ components:
         last:
           type: boolean
           example: false
+
+    DoctorScheduleCreateRequest:
+      type: object
+      required: [weekday, startTime, endTime, slotCount]
+      properties:
+        weekday:
+          type: integer
+          minimum: 1
+          maximum: 7
+          example: 1
+        startTime:
+          type: string
+          example: "08:30:00"
+        endTime:
+          type: string
+          example: "12:00:00"
+        slotCount:
+          type: integer
+          minimum: 1
+          maximum: 100
+          example: 20
+
+    DoctorSchedule:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        doctorId:
+          type: integer
+          format: int64
+          example: 1002
+        weekday:
+          type: integer
+          minimum: 1
+          maximum: 7
+          example: 1
+        weekdayLabel:
+          type: string
+          example: 周一
+        startTime:
+          type: string
+          example: "08:30:00"
+        endTime:
+          type: string
+          example: "12:00:00"
+        slotCount:
+          type: integer
+          example: 20
+        enabled:
+          type: boolean
+          example: true
 
     ErrorResponse:
       type: object

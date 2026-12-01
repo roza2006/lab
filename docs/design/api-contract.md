@@ -230,6 +230,16 @@ http(s)://{host}:{port}/api/v1
 
 流转单状态：`CREATED → ACCEPTED → REDEEMED`，或 `CREATED → REJECTED`。核销只允许 `ACCEPTED`，未接方返回 409 `CIRC_STATE_INVALID`；换新 key 重复核销返回 409 `RX_ALREADY_REDEEMED`。
 
+### 5.7 医生排班域（Doctor，R6 集成修复）
+
+| 方法 | 路径 | 权限 | 说明 |
+|---|---|---|---|
+| GET | `/doctor/schedules` | 医生 | 查看本人排班，按星期与开始时间排序；兼容 `/doctors/me/schedules` |
+| POST | `/doctor/schedules` | 医生 | 新增时段；body 为 `weekday`(1–7)、`startTime`/`endTime`(`HH:mm:ss`)、`slotCount`(1–100) |
+| DELETE | `/doctor/schedules/{id}` | 医生（本人） | 删除本人时段；非本人 403 `SCHEDULE_SCOPE_DENIED` |
+
+同一医生同一天的时段不能重叠（首尾相接允许），冲突返回 409 `SCHEDULE_OVERLAP`；时间区间非法或号源数越界返回 422。字段与错误码见 `docs/design/doctor-schedule.md`。
+
 ---
 
 ## 6 关键业务接口编排

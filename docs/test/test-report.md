@@ -2,12 +2,12 @@
 
 | 项目 | 内容 |
 |---|---|
-| 报告日期 | 2026-11-24 |
-| 回归基线 | `v1.0.0`（R6 收尾 + 患者流转口径修复） |
+| 报告日期 | 2026-12-01 |
+| 回归基线 | `v1.0.1`（R6 收尾 + 患者流转 + 医生排班修复） |
 | 执行人 | 刘飞燕 |
 | 环境 | Windows 11 家庭中文版 10.0.26100；JDK 24.0.2（源码/字节码目标 17）；Maven 3.9.9；Spring Boot 3.2.5；H2 2.2.224（MySQL 兼容模式） |
 | 命令 | `cd backend && mvn -B -ntp test` |
-| 结果 | **82 例通过，0 失败，0 错误，0 跳过**；`BUILD SUCCESS` |
+| 结果 | **87 例通过，0 失败，0 错误，0 跳过**；`BUILD SUCCESS` |
 | 结论 | 后端回归通过，可作为课程演示候选版本；发布前仍需补前端手工回归、真实 MySQL 联调与干净机器部署演练 |
 
 ## 1 范围与边界
@@ -31,8 +31,9 @@
 | `CirculationOrderApiTest` | 药师/患者创建、重复创建幂等、接方、拒接、跨药房越权、患者只能流转本人处方、药房校验 | 6 | 通过 |
 | `CirculationIdempotencyTest` | 核销重放、同键换参数、异键 409、并发、缺键、未接方、越权 | 13 | 通过 |
 | `RateLimitFilterTest` | 登录按 IP 限流、429 与 `Retry-After` | 1 | 通过 |
+| `DoctorScheduleApiTest` | 排班增删查、同日重叠 409、非法时间 422、患者越权 403 | 5 | 通过 |
 | `AcceptanceTest` | 主链路、驳回、数据范围、幂等、撤销 5 个端到端场景 | 5 | 通过 |
-| **合计** | | **82** | **全部通过** |
+| **合计** | | **87** | **全部通过** |
 
 关键业务断言：
 
@@ -49,6 +50,7 @@
 |---|---|---|---|---|
 | D-01 | 同一处方重复创建流转单时，接口仍返回 `201 Created` | 客户端会把幂等重放当成新建资源 | 新增 `CirculationCreateResult`，Controller 区分 201/200；测试断言第二次 200 | `CirculationOrderApiTest#createIsIdempotentByPrescription` 通过 |
 | D-02 | 患者端有“选择药房并流转”，后端只允许药师/管理员，真实联调 403 | 演示主链路第 4 步断掉 | `CirculationAppService` 允许患者为本人 `APPROVED` 处方发起；校验药房启用与处方归属；补 2 个接口用例 | `patientCanCirculateOwnApprovedPrescription`、`patientCirculationScopeAndPharmacyAreChecked` 通过 |
+| D-03 | 医生“我的排班”保存提示 `Not Found` | 医生无法维护接诊时间与号源，容量数据缺失 | 新增 `doctor_schedule`、V006、排班 CRUD API、前端页面与 mock；`http.ts` 改为读取 ProblemDetail `detail` | `DoctorScheduleApiTest` 5 例通过；前端 `npm run build` 通过 |
 
 ## 4 需求与用例映射
 
@@ -61,6 +63,7 @@
 | 流转创建/接方/拒接、患者发起、CI-09 流转幂等 | `CirculationOrderApiTest` 覆盖 |
 | 核销幂等 CI-01～CI-08、ST-12～ST-16 | `CirculationIdempotencyTest` 覆盖 |
 | 登录/消息限流 | `RateLimitFilterTest` 覆盖登录；消息限流未单独压测 |
+| UC-D08 医生排班 | `DoctorScheduleApiTest` 覆盖增删查、重叠与越权 |
 | 最终验收 AT-01～AT-10 | `AcceptanceTest` 覆盖可自动化部分 |
 
 ## 5 未覆盖项与风险
@@ -76,7 +79,7 @@
 
 ## 6 退出判断
 
-后端回归达到退出条件：82 例全部执行、零失败、零跳过，`mvn test` 成功。课程演示可以进入发布候选阶段，但“可演示”仍受三个外部条件约束：
+后端回归达到退出条件：87 例全部执行、零失败、零跳过，`mvn test` 成功。课程演示可以进入发布候选阶段，但“可演示”仍受三个外部条件约束：
 
 1. `database/seed.sql` 提供患者、医生、药师、药房与 `pharmacist_profile`（已提供）；
 2. 在装有 Docker 的机器上完成一次 compose 启动演练；

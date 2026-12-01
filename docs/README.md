@@ -15,11 +15,12 @@
 | `design/prescription-review.md` | 处方审核模块实现说明：队列、电子签名、驳回、记录追溯 | 李梓语 | 已提交（R4，v1.0） |
 | `design/circulation-redeem.md` | 流转核销模块实现说明：核销、幂等键、发药记录、全链路追踪 | 李梓语 | 已提交（R5，v1.0） |
 | `design/circulation-order.md` | 流转单创建、药房接方/拒接、状态与数据范围 | 刘飞燕 | 已提交（R5，v1.0） |
+| `design/doctor-schedule.md` | 医生排班：404 根因、表结构、接口、页面与验证 | 李梓语 | 已提交（R6 集成修复） |
 | `database/er.md` | ER 图与表关系 | 魏宇佳 | v1.0 已与 V004 字段同步 |
 | `design/adr/` | 架构决策记录 | 刘飞燕 | 已提交 ADR-001（R2） |
 | `test/test-plan.md` | 测试策略、环境、进入/退出准则 | 班国勇 | 已提交（R1） |
-| `test/test-report.md` | 回归执行、缺陷与结论 | 刘飞燕 | 已提交（R6，最终 82 例） |
-| `test/acceptance.md` | 最终验收用例 | 郝佳鑫 | 已提交（R6，最终 82 例） |
+| `test/test-report.md` | 回归执行、缺陷与结论 | 刘飞燕 | 已提交（R6，最终 87 例） |
+| `test/acceptance.md` | 最终验收用例 | 郝佳鑫 | 已提交（R6，最终 87 例） |
 | `process/sprint-01.md` | 第 1 次迭代目标与完成情况 | 班国勇 | 已提交（R3） |
 | `process/review-01.md` | 需求/设计评审记录 | 班国勇 | 已提交（R3） |
 | `process/sprint-03.md` | 第 3 次迭代记录 | 班国勇 | 已提交（R5） |

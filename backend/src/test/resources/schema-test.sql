@@ -11,6 +11,7 @@ DROP TABLE IF EXISTS prescription;
 DROP TABLE IF EXISTS consultation_message;
 DROP TABLE IF EXISTS consultation_session;
 DROP TABLE IF EXISTS pharmacist_profile;
+DROP TABLE IF EXISTS doctor_schedule;
 DROP TABLE IF EXISTS sys_user;
 
 CREATE TABLE sys_user (
@@ -22,6 +23,23 @@ CREATE TABLE sys_user (
 );
 
 CREATE UNIQUE INDEX uk_sys_user_username ON sys_user (username);
+
+-- 医生排班（R6 集成修复）：字段与 database/schema.sql 的 doctor_schedule 保持一致。
+CREATE TABLE doctor_schedule (
+    id          BIGINT      NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    doctor_id   BIGINT      NOT NULL,
+    weekday     INT         NOT NULL,
+    start_time  TIME        NOT NULL,
+    end_time    TIME        NOT NULL,
+    slot_count  INT         NOT NULL DEFAULT 20,
+    enabled     TINYINT     NOT NULL DEFAULT 1,
+    version     INT         NOT NULL DEFAULT 1,
+    created_at  TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    updated_at  TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+);
+
+CREATE UNIQUE INDEX uk_schedule_doctor_start ON doctor_schedule (doctor_id, weekday, start_time);
+CREATE INDEX idx_schedule_doctor_weekday ON doctor_schedule (doctor_id, weekday, start_time);
 
 -- 问诊上下文（R3-B）：字段与 openapi.yaml / docs/design/api-contract.md 的字符串科室保持一致。
 -- patient_id / doctor_id 在 v1 直接存 sys_user.id，避免测试再依赖 patient_profile / doctor_profile。

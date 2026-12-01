@@ -6,7 +6,7 @@
 | 日期 | 2026-12-01 |
 | 负责人 | 李梓语（问诊域 / 处方域） |
 | 关联用例 | UC-D08 维护接诊排班 |
-| 关联提交 | `feat(schedule): add doctor schedule API and page [R6][李梓语]` |
+| 关联提交 | R3 后端 API、R4 前端页面、R5 迁移、R6 测试与回归，提交信息均以 `[R<n>][李梓语]` 标注 |
 | 关联文档 | `docs/security/r6-hardening.md`、`docs/test/acceptance.md`、`docs/demo/local-network-test.md` |
 
 ## 1 问题现象与结论

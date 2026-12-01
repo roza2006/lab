@@ -1,4 +1,4 @@
-# 数据库表清单（25 张）
+# 数据库表清单（26 张）
 
 > 对应报告表 3-6；字段级 DDL 见 [`database/schema.sql`](../../database/schema.sql)，
 > 248 个字段的完整数据字典见 [`dictionary.xlsx`](./dictionary.xlsx)。
@@ -34,6 +34,7 @@
 | 23 | `outbox_event` | 事务发件箱表 | 支撑 | `id` | —（按状态+重试时间扫描） | 逻辑关联 `prescription` / `circulation_order` |
 | 24 | `idempotency_record` | 幂等记录表 | 支撑 | `id` | `(biz_type, biz_id, operation, idem_key)` | 逻辑关联各写接口 |
 | 25 | `prescription_review` | 处方审核记录表 | 核心 | `id` | —（按处方追加） | → `prescription`、`sys_user` |
+| 26 | `doctor_schedule` | 医生排班表 | 核心 | `id` | `(doctor_id, weekday, start_time)` | → `sys_user`（医生账号） |
 
 > 第 4 轮新增 `prescription_review`：报告列的是 24 张，审核结论原先只写处方头部，
 > 遇到“驳回 → 修改 → 再提交”会丢历史，所以单独加一张只增不改的记录表。
@@ -45,14 +46,14 @@
 | 身份与权限 | 5 | `sys_user` `sys_role` `sys_permission` `sys_user_role` `sys_role_permission` |
 | 主数据 | 2 | `department` `drug_category` |
 | 患者档案 | 1 | `patient_profile` |
-| 医生 / 药师 / 药房 | 3 | `doctor_profile` `pharmacist_profile` `pharmacy` |
+| 医生 / 药师 / 药房 | 4 | `doctor_profile` `pharmacist_profile` `pharmacy` `doctor_schedule` |
 | 问诊 | 3 | `consultation_session` `consultation_message` `medical_record` |
 | 药品目录 | 1 | `drug` |
 | 电子处方 | 3 | `prescription` `prescription_item` `prescription_review` |
 | 流转与核销 | 2 | `circulation_order` `dispense_record` |
 | 审计与合规 | 2 | `audit_log` `consent_record` |
 | 通知 / 事件 / 幂等 | 3 | `notification` `outbox_event` `idempotency_record` |
-| **合计** | **25** | 核心 13 张 + 支撑 12 张 |
+| **合计** | **26** | 核心 14 张 + 支撑 12 张 |
 
 ## 3. 核心表字段要点（与报告表 3-7 ~ 3-13 对齐）
 

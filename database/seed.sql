@@ -66,6 +66,11 @@ INSERT INTO doctor_profile (id, user_id, real_name, title, department_id, licens
                             practice_scope, rx_right, status) VALUES
     (1, 1002, '李演示', '主治医师', 1, 'YS-2026-0001', '内科常见病', 1, 1);
 
+-- 医生排班：演示账号 doctor01 的初始时段（周一/周三）
+INSERT INTO doctor_schedule (id, doctor_id, weekday, start_time, end_time, slot_count, enabled) VALUES
+    (1, 1002, 1, '08:30:00', '12:00:00', 20, 1),
+    (2, 1002, 3, '13:30:00', '17:00:00', 15, 1);
+
 INSERT INTO pharmacist_profile (id, user_id, real_name, pharmacy_id, license_no,
                                 review_right, status) VALUES
     (1, 1004, '王演示', 1, 'ZY-2026-0001', 1, 1);
